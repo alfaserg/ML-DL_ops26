@@ -1,0 +1,71 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.conda/
+.condarc
+dist/
+build/
+pip-wheel-metadata/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Данные и модели
+data/
+*.csv
+*.parquet
+*.pkl
+*.joblib
+*.h5
+*.pt
+*.onnx
+
+# MLflow / DVC
+mlruns/
+.dvc/cache/
+.dvc/tmp/
+
+# Веса и большие артефакты
+*.pth
+*.ckpt
+*.safetensors
+checkpoints/
+logs/
+wandb/
+lightning_logs/
+
+# Кэш
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# ВРЕМЕННЫЕ ФАЙЛЫ
+*.log
+logs/
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+*.orig
+*.rej
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Секреты
+.env
+secretkeys.py
