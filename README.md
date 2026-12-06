@@ -49,3 +49,62 @@ pip install boto3
 # 3. Запуск
 jupyter notebook 01_read_data.ipynb
 ```
+
+## Контейнер обучения
+Сервис `train` читает данные из S3, обучает Pipeline и сохраняет файл `model.pkl` в папку `models`.
+```bash
+docker compose up --build train
+```
+После завершения в папке лежит файл `model.pkl` содержащий все шаги Pipeline.
+
+### API для получения предсказаний
+Сервис `api` загружает `model.pkl` из той же папки при старте (без обучения) по порту `8000`.
+```bash
+docker compose up --build api
+```
+`api` запускается только после успешного завершения `train` (`depends_on: condition: service_completed_successfully`).
+
+### Особенности в части Docker
+Dockerlife (обучение)
+```dockerfile
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY train_model.py .
+RUN mkdir -p /models
+CMD ["python", "train_model.py"]
+```
+Dockerlife (API)
+```dockerfile
+FROM python:3.13-slim
+WORKDIR /app
+COPY requirements-api.txt .
+RUN pip install --no-cache-dir -r requirements-api.txt
+COPY api.py .
+CMD ["uvicorn", "api:app", "--host", "0.0.0.0", "--port", "8000"]
+```
+
+Compose (общий для сервиса)
+```yaml
+services:
+  train:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    volumes:
+      - ./models:/models
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./models:/models
+    depends_on:
+      train:
+        condition: service_completed_successfully
+```
